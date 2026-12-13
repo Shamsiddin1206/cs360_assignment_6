@@ -1,0 +1,2 @@
+Sample report: evidence/before/report.txt vs evidence/after/report.txt
+Result: identical (no differences)

@@ -1,0 +1,23 @@
+npm test, lint and sample-report check after each refactor commit
+Baseline: 9 lint warnings, 4/4 tests passing
+
+8e7a87c refactor(RF-01): replace duplicated date logic with shared hoursBetween helper
+  npm test: # pass 4 # fail 0 
+  lint warnings: 7 problems
+  sample report vs baseline: identical
+
+104e649 refactor(RF-02): split buildMaintenanceReport into counting, priority, sorting, and formatting steps
+  npm test: # pass 4 # fail 0 
+  lint warnings: 4 problems
+  sample report vs baseline: identical
+
+8853ca6 refactor(RF-03): move thresholds, ranks, and labels into src/policy.js
+  npm test: # pass 4 # fail 0 
+  lint warnings: 0 problems
+  sample report vs baseline: identical
+
+27a57c0 refactor(RF-04): use domain names and named priority predicates
+  npm test: # pass 4 # fail 0 
+  lint warnings: 0 problems
+  sample report vs baseline: identical
+
