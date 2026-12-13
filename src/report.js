@@ -1,28 +1,20 @@
 import { formatAge, hoursSince } from "./format.js";
+import {
+  DEFAULT_STATUS_LABEL,
+  HIGH_IMPACT,
+  HIGH_PRIORITY_MIN_AGE_HOURS,
+  MEDIUM_IMPACT,
+  MEDIUM_PRIORITY_MIN_AGE_HOURS,
+  PRIORITY,
+  PRIORITY_RANK,
+  STATUS_LABELS,
+  STATUS_ORDER,
+  STATUS_RANK,
+} from "./policy.js";
 import { isOverdueFor } from "./week.js";
 
-const statusRank = {
-  open: 1,
-  "in-progress": 2,
-  blocked: 3,
-  review: 4,
-  done: 5,
-};
-
 function statusLabel(st) {
-  if (st === "in-progress") {
-    return "In progress";
-  }
-  if (st === "blocked") {
-    return "Blocked";
-  }
-  if (st === "review") {
-    return "Review";
-  }
-  if (st === "done") {
-    return "Done";
-  }
-  return "Open";
+  return Object.hasOwn(STATUS_LABELS, st) ? STATUS_LABELS[st] : DEFAULT_STATUS_LABEL;
 }
 
 function requestAge(item, nowText) {
@@ -36,7 +28,7 @@ function requestAge(item, nowText) {
 function countRequests(requests, nowText) {
   let n = 0;
   let overdue = 0;
-  const byStatus = { open: 0, "in-progress": 0, blocked: 0, review: 0, done: 0 };
+  const byStatus = Object.fromEntries(STATUS_ORDER.map((status) => [status, 0]));
 
   for (const item of requests) {
     n += 1;
@@ -53,14 +45,14 @@ function countRequests(requests, nowText) {
 
 function priorityFor(item, age) {
   let x;
-  if (item.impact === "high") {
-    x = "HIGH";
-  } else if (age >= 72) {
-    x = "HIGH";
-  } else if (item.impact === "medium" || age >= 24) {
-    x = "MEDIUM";
+  if (item.impact === HIGH_IMPACT) {
+    x = PRIORITY.HIGH;
+  } else if (age >= HIGH_PRIORITY_MIN_AGE_HOURS) {
+    x = PRIORITY.HIGH;
+  } else if (item.impact === MEDIUM_IMPACT || age >= MEDIUM_PRIORITY_MIN_AGE_HOURS) {
+    x = PRIORITY.MEDIUM;
   } else {
-    x = "LOW";
+    x = PRIORITY.LOW;
   }
   return x;
 }
@@ -71,7 +63,7 @@ function toReportRow(item, nowText) {
   return {
     id: item.id,
     priority: x,
-    priorityRank: x === "HIGH" ? 3 : x === "MEDIUM" ? 2 : 1,
+    priorityRank: PRIORITY_RANK[x],
     age,
     status: item.status,
     title: item.title,
@@ -85,7 +77,7 @@ function compareReportRows(left, right) {
   if (left.age !== right.age) {
     return right.age - left.age;
   }
-  return statusRank[left.status] - statusRank[right.status];
+  return STATUS_RANK[left.status] - STATUS_RANK[right.status];
 }
 
 function sortReportRows(d) {
@@ -96,11 +88,7 @@ function formatSummary(counts) {
   return [
     "MAINTENANCE REPORT",
     `Total: ${counts.n}`,
-    `Open: ${counts.byStatus.open}`,
-    `In progress: ${counts.byStatus["in-progress"]}`,
-    `Blocked: ${counts.byStatus.blocked}`,
-    `Review: ${counts.byStatus.review}`,
-    `Done: ${counts.byStatus.done}`,
+    ...STATUS_ORDER.map((status) => `${STATUS_LABELS[status]}: ${counts.byStatus[status]}`),
     `Overdue: ${counts.overdue}`,
     "--",
   ];
